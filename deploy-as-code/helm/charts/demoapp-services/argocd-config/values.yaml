@@ -1,0 +1,139 @@
+global:
+  domain: kullu.site
+  repoUrl: https://github.com/edwinkullu/DevSecOps.git
+  targetRevision: HEAD
+
+projects:
+  demoapp:
+    description: "Main project for DemoApp microservices"
+    sourceRepos:
+      - "*"
+    destinations:
+      - server: https://kubernetes.default.svc
+        namespace: demoapp
+      - server: https://kubernetes.default.svc
+        namespace: external-secrets
+    clusterResourceWhitelist:
+      - group: '*'
+        kind: '*'
+
+applications:
+  - name: external-secrets
+    project: demoapp
+    source:
+      repoUrl: https://charts.external-secrets.io
+      targetRevision: 0.9.13
+      chart: external-secrets
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: external-secrets
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+      syncOptions:
+        - CreateNamespace=true
+
+  - name: demoapp-infra-prod
+    project: demoapp
+    source:
+      path: deploy-as-code/helm/charts/demoapp-services/demoapp-infra
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - ../../../environments/prod.yaml
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: demoapp
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+
+  - name: demoapp-gateway-prod
+    project: demoapp
+    source:
+      path: deploy-as-code/helm/charts/demoapp-services/demoapp-gateway
+      targetRevision: HEAD
+      helm:
+        valueFiles:
+          - ../../../environments/prod.yaml
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: demoapp
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+
+  - name: dashboard-prod
+    project: demoapp
+    source:
+      path: deploy-as-code/helm/charts/demoapp-services/dashboard
+      targetRevision: HEAD
+      helm:
+        releaseName: dashboard
+        valueFiles:
+          - ../../../environments/prod.yaml
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: demoapp
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+    imageUpdater:
+      imageList: "dashboard=asia-docker.pkg.dev/my-gcp-project/demoapp/dashboard"
+      writeBackMethod: argocd
+      extraArgs:
+        "dashboard.update-strategy": "latest"
+        "dashboard.allow-tags": "regexp:^[0-9]{8}-[0-9]{6}$"
+        "dashboard.helm.image-tag": "image.tag"
+
+  - name: api-server-prod
+    project: demoapp
+    source:
+      path: deploy-as-code/helm/charts/demoapp-services/api-server
+      targetRevision: HEAD
+      helm:
+        releaseName: api-server
+        valueFiles:
+          - ../../../environments/prod.yaml
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: demoapp
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+    imageUpdater:
+      imageList: "api-server=asia-docker.pkg.dev/my-gcp-project/demoapp/api-server"
+      writeBackMethod: argocd
+      extraArgs:
+        "api-server.update-strategy": "latest"
+        "api-server.allow-tags": "regexp:^[0-9]{8}-[0-9]{6}$"
+        "api-server.helm.image-tag": "image.tag"
+
+  - name: agent-engine-prod
+    project: demoapp
+    source:
+      path: deploy-as-code/helm/charts/demoapp-services/agent-engine
+      targetRevision: HEAD
+      helm:
+        releaseName: agent-engine
+        valueFiles:
+          - ../../../environments/prod.yaml
+    destination:
+      server: https://kubernetes.default.svc
+      namespace: demoapp
+    syncPolicy:
+      automated:
+        prune: true
+        selfHeal: true
+    imageUpdater:
+      imageList: "agent-engine=asia-docker.pkg.dev/my-gcp-project/demoapp/agent-engine"
+      writeBackMethod: argocd
+      extraArgs:
+        "agent-engine.update-strategy": "latest"
+        "agent-engine.allow-tags": "regexp:^[0-9]{8}-[0-9]{6}$"
+        "agent-engine.helm.image-tag": "image.tag"

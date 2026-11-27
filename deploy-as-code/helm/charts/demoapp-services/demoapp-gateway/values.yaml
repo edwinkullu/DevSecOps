@@ -1,0 +1,27 @@
+namespace: demoapp
+
+gateway:
+  enabled: true
+  name: demoapp-gateway
+  className: ""
+  certMap: ""
+  staticIpName: ""
+  allowHttp: true
+  listeners:
+    - name: https
+      protocol: HTTPS
+      port: 443
+    - name: http
+      protocol: HTTP
+      port: 80
+
+serviceAccount:
+  create: true
+  name: "demoapp-app-sa"
+
+# Master Route Mapping: Links environment URL keys to service names.
+# This makes the Gateway environment-aware (UAT vs Prod).
+routeMapping:
+  dashboard_url: "dashboard"
+  api_url: "api-server"
+  agent_url: "agent-engine"

@@ -1,0 +1,57 @@
+# Global Configuration for UAT (Stage)
+# Disable dynamic timestamp annotation to prevent unnecessary pod restarts
+disableAnnotationTimestamp: true
+
+global:
+  environment: stage
+  namespace: demoapp
+  gsm:
+    enabled: true
+    location: "me-central1-a"
+    cluster_name: "demoapp-uat"
+  gateway:
+    enabled: true
+    className: "gke-l7-global-external-managed"
+    certMap: "demoapp-uat-cert-map"
+    staticIpName: "demoapp-uat-ip"
+    securityPolicyName: "demoapp-uat-security-policy"
+    cdn:
+      enabled: true
+  env_suffix: "uat"
+  project_id: my-gcp-project
+  registry_base_url: me-central1-docker.pkg.dev/my-gcp-project/demoapp-uat
+  domain: example.com
+  memory_limits: "5Gi"
+
+  host_urls:
+    dashboard_url: "dashboard-uat.example.com"
+    api_url: "api-uat.example.com"
+    agent_url: "agent-uat.example.com"
+  env: |
+    - name: NODE_ENV
+      value: "uat"
+
+# --- SERVICE SPECIFIC OVERRIDES ---
+services:
+  dashboard:
+    replicas: 1
+    resources:
+      cpu_requests: "100m"
+      memory_requests: "256Mi"
+      cpu_limits: "1000m"
+      memory_limits: "512Mi"
+  api-server:
+    replicas: 1
+    resources:
+      cpu_requests: "100m"
+      memory_requests: "256Mi"
+      cpu_limits: "1000m"
+      memory_limits: "512Mi"
+  agent-engine:
+    replicas: 1
+    resources:
+      cpu_requests: "200m"
+      memory_requests: "512Mi"
+      cpu_limits: "1000m"
+      memory_limits: "1Gi"
+
